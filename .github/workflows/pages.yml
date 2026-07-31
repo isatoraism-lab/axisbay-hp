@@ -57,6 +57,7 @@ jobs:
           python3 site_patches/patch_crime_quick_reference.py
           python3 site_patches/patch_config_crimequick.py
           python3 site_patches/patch_live_rules.py
+          python3 site_patches/patch_remove_event_months.py
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
