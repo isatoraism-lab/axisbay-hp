@@ -270,7 +270,6 @@ def patch_rules_index() -> None:
     text = path.read_text(encoding="utf-8")
     text = text.replace("犯罪RPの開始、逃走、装備、車両、人質、警察対応に関するルール。", "犯罪者・警察双方が、安全で公平な犯罪RPを行うための共通ルール。")
     text = text.replace("ギャングの設立、維持費、抗争、レベル制度、フロント企業に関するルール。", "ギャングの設立・維持・抗争・レベル制度に関する共通ルール。")
-    text = text.replace("Google Docs同期表示", "ページ内検索")
     path.write_text(text, encoding="utf-8")
 
 
@@ -279,18 +278,15 @@ def main() -> None:
     rules_dir.mkdir(parents=True, exist_ok=True)
     for slug, data in DOCS.items():
         try:
-            blocks = extract_blocks(fetch_docx(data["doc_id"]))
+            docx = fetch_docx(data["doc_id"])
+            blocks = extract_blocks(docx)
             title, desc, toc, body_html = convert_blocks(blocks, data["title"], data["description"])
-            html = build_page(slug, title, desc, data["badge"], toc, body_html)
-            (rules_dir / f"{slug}.html").write_text(html, encoding="utf-8")
         except Exception as exc:
-            # Do not re-create the old embedded iframe page. Keep the zip's original page if conversion fails.
-            fallback = rules_dir / f"{slug}.html"
-            if fallback.exists():
-                text = fallback.read_text(encoding="utf-8")
-                text = text.replace("Google Docs同期表示", "ページ内検索")
-                fallback.write_text(text, encoding="utf-8")
-            print(f"warning: could not build {slug} rule page: {exc}")
+            raise SystemExit(f"Failed to build {slug} rule page: {exc}")
+        (rules_dir / f"{slug}.html").write_text(
+            build_page(slug, title, desc, data["badge"], toc, body_html),
+            encoding="utf-8",
+        )
     patch_rules_index()
 
 
